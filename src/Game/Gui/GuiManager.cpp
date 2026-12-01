@@ -2,7 +2,6 @@
 
 #include "GasGauge.hpp"
 #include "Score.hpp"
-#include "Menu/PauseMenu/PauseMenu.hpp"
 
 GuiManager::GuiManager(entt::registry &) {}
 
@@ -10,8 +9,13 @@ void GuiManager::draw(GameState &gameState) {
     std::stack<std::unique_ptr<Menu> > &menuStack = gameState.menuStack;
     if (menuStack.empty()) {
         GasGauge::draw(gameState.registry);
-        Score::draw(gameState.registry);
+        Score::draw(gameState);
         return;
     }
     menuStack.top()->draw(gameState);
+    if (gameState.pendingMenuAction) {
+        const auto action           = std::move(gameState.pendingMenuAction);
+        gameState.pendingMenuAction = nullptr;
+        action(gameState);
+    }
 }

@@ -3,9 +3,10 @@ project(PixelSideDriver)
 
 set(CMAKE_CXX_STANDARD 23)
 
+find_package(box2d REQUIRED)
 find_package(EnTT REQUIRED)
 find_package(imgui REQUIRED)
-find_package(box2d REQUIRED)
+find_package(nlohmann_json REQUIRED)
 
 include_directories(include src/third_party/rlImGui)
 
@@ -21,8 +22,7 @@ FetchContent_MakeAvailable(raylib)
 # FastNoiseLite - vendored single header (MIT), upstream tag v1.1.1
 add_library(FastNoiseLite INTERFACE
         src/third_party/FastNoiseLite/FastNoiseLite.hpp
-        src/Game/Components/Engine.hpp
-        src/Game/Gui/Menu/Menu.hpp)
+)
 target_include_directories(FastNoiseLite INTERFACE
         ${CMAKE_CURRENT_SOURCE_DIR}/src/third_party/FastNoiseLite)
 
@@ -31,10 +31,21 @@ add_executable(PixelSideDriver
         src/main.cpp
         src/third_party/rlImGui/rlImGui.cpp
 
+        src/Game/Gui/Menu/GameOver.cpp
+        src/Game/Gui/Menu/GameOver.hpp
+        src/Game/Components/StartingPosition.hpp
+        src/Game/GameState/MenuStack.cpp
+        src/Game/GameState/MenuStack.hpp
+
+
+        src/Game/Components/Engine.hpp
+        src/Game/Gui/Menu/Menu.hpp
+
+
         # Game core
         src/Game/Game.cpp
         src/Game/Game.hpp
-        src/Game/GameState.hpp
+        src/Game/GameState/GameState.hpp
         src/Game/GameStatus.hpp
         src/Game/GameTime.hpp
         src/Game/RaylibUtils.cpp
@@ -75,14 +86,12 @@ add_executable(PixelSideDriver
         src/Game/Gui/GuiManager.hpp
         src/Game/Gui/DebugOverlay/DebugOverlay.cpp
         src/Game/Gui/DebugOverlay/DebugOverlay.hpp
-        src/Game/Gui/Menu/MainMenu/MainMenu.cpp
-        src/Game/Gui/Menu/MainMenu/MainMenu.hpp
+        src/Game/Gui/Menu/Loader/MainMenu.cpp
+        src/Game/Gui/Menu/Loader/MainMenu.hpp
         src/Game/Gui/Menu/PauseMenu/PauseMenu.cpp
         src/Game/Gui/Menu/PauseMenu/PauseMenu.hpp
-        src/Game/Gui/Menu/PauseMenu/PauseMenuState.hpp
         src/Game/Gui/Menu/PauseMenu/SettingsMenu.cpp
         src/Game/Gui/Menu/PauseMenu/SettingsMenu.hpp
-        src/Game/Gui/Menu/PauseMenu/SettingsMenuState.hpp
         src/Game/Gui/Menu/PauseMenu/InputBindingsMenu.cpp
         src/Game/Gui/Menu/PauseMenu/InputBindingsMenu.hpp
         src/Game/Components/Tags/PlayerTag.hpp
@@ -118,10 +127,18 @@ add_executable(PixelSideDriver
         src/Game/Gui/GasGauge.hpp
         src/Game/Gui/Score.cpp
         src/Game/Gui/Score.hpp
+        src/Game/Gui/Menu/Loader/NewGame.cpp
+        src/Game/Gui/Menu/Loader/NewGame.hpp
+
+        # Save games
+        src/Game/SaveGame/SaveGame.hpp
+        src/Game/SaveGame/Loader.cpp
+        src/Game/SaveGame/Loader.hpp
+        src/Game/SaveGame/MenuData.hpp
 )
 
 target_link_libraries(PixelSideDriver
-        raylib EnTT::EnTT imgui::imgui box2d::box2d FastNoiseLite)
+        raylib EnTT::EnTT imgui::imgui box2d::box2d FastNoiseLite nlohmann_json::nlohmann_json)
 #target_compile_options(PixelSideDriver PRIVATE -Os)
 
 # Copy assets next to the executable so the build output is relocatable

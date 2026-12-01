@@ -3,6 +3,7 @@
 #include <imgui.h>
 
 #include "InputBindingsMenu.hpp"
+#include "../../../GameState/MenuStack.hpp"
 
 void SettingsMenu::draw(GameState &gameState) {
     const ImGuiIO &io = ImGui::GetIO();
@@ -39,7 +40,7 @@ void SettingsMenu::draw(GameState &gameState) {
     ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
 
     if (ImGui::Button("Back", ImVec2(buttonWidth, buttonHeight))) {
-        gameState.menuStack.pop();
+        MenuStack::pop(gameState);
     }
 
     ImGui::EndGroup();

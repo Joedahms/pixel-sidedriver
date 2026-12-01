@@ -1,8 +1,7 @@
 #pragma once
 
-#include "../../../GameState.hpp"
+#include "../../../GameState/GameState.hpp"
 
-class SettingsMenu : public Menu {
-public:
+struct SettingsMenu : Menu {
     void draw(GameState &gameState) override;
 };

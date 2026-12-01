@@ -3,7 +3,7 @@
 #include <raylib.h>
 #include <raymath.h>
 
-#include "../../GameState.hpp"
+#include "../../GameState/GameState.hpp"
 #include "../../Components/Body.hpp"
 #include "../../Components/Sprite.hpp"
 #include "../../Components/Transform2D.hpp"

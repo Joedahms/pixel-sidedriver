@@ -4,7 +4,8 @@
 #include "Game/Game.hpp"
 #include "Game/TextureCache.hpp"
 #include "Game/Constants/Constants.hpp"
-#include "Game/Gui/Menu/MainMenu/MainMenu.hpp"
+#include "Game/Gui/GuiManager.hpp"
+#include "Game/Gui/Menu/Loader/MainMenu.hpp"
 
 auto main() -> int {
     ChangeDirectory(GetApplicationDirectory());
@@ -14,18 +15,28 @@ auto main() -> int {
                "Raylib Starter 2D Top Down");
     //ToggleBorderlessWindowed();
 
-    bool running = true;
     rlImGuiSetup(true);
     SetTargetFPS(Constants::fps);
     SetExitKey(KEY_NULL);
 
-    while (running && !WindowShouldClose()) {
-        MainMenu::run(running);
-        if (!running) { break; }
+    GameState gameState;
+    gameState.menuStack.push(std::make_unique<MainMenu>());
 
-        const auto game = std::make_unique<Game>();
-        if (const GameStatus gameState = game->run(); gameState == GameStatus::Exiting) {
-            running = false;
+    while (!WindowShouldClose()) {
+        if (gameState.status == GameStatus::Exiting) { break; }
+        if (gameState.status == GameStatus::MainMenu) {
+            BeginDrawing();
+            ClearBackground(WHITE);
+            rlImGuiBegin();
+            GuiManager::draw(gameState);
+            rlImGuiEnd();
+            EndDrawing();
+        }
+        else {
+            const auto game = std::make_unique<Game>(gameState);
+            if (const GameStatus gameStatus = game->run(); gameStatus == GameStatus::Exiting) {
+                break;
+            }
         }
     }
 

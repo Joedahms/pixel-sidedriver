@@ -3,6 +3,8 @@
 #include <imgui.h>
 
 #include "SettingsMenu.hpp"
+#include "../../../GameState/MenuStack.hpp"
+#include "../Loader/MainMenu.hpp"
 
 void PauseMenu::draw(GameState &gameState) {
     const ImGuiIO &io = ImGui::GetIO();
@@ -45,6 +47,7 @@ void PauseMenu::draw(GameState &gameState) {
     ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
 
     if (ImGui::Button("Exit to Main Menu", ImVec2(buttonWidth, buttonHeight))) {
+        MenuStack::clearAndPush<MainMenu>(gameState);
         gameState.status = GameStatus::MainMenu;
     }
 

@@ -5,7 +5,7 @@
 namespace Wheel {
     auto createWheel(entt::registry &registry,
                      float           pixelDensity,
-                     b2Vec2          positionPixels,
+                     b2Vec2          startingPositionPixels,
                      entt::entity    parent,
                      b2Vec2          attachmentPoint) -> entt::entity;
 }

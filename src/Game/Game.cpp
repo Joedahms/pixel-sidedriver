@@ -24,10 +24,11 @@
 #include "Input/InputGatherer.hpp"
 #include "Systems/Background/BackgroundSystem.hpp"
 #include "Systems/Destroy/DestroySystem.hpp"
+#include "Systems/Player/PlayerSystem.hpp"
 #include "Systems/Render/RenderSystem.hpp"
 #include "Systems/SpriteAnimation/SpriteAnimationSystem.hpp"
 
-Game::Game() {
+Game::Game(GameState &state) : gameState(state) {
     setupCamera();
     setupNewGame();
 
@@ -35,7 +36,12 @@ Game::Game() {
     dispatcher.sink<VelocityChangeEvent>().connect<&BackgroundSystem::update>(gameState.registry);
 }
 
-auto Game::run() -> GameStatus {
+Game::~Game() {
+    b2DestroyWorld(gameState.registry.ctx().get<b2WorldId>());
+    gameState.registry = entt::registry{};
+}
+
+auto Game::run() const -> GameStatus {
     while (gameState.status == GameStatus::Playing && !WindowShouldClose()) {
         BeginDrawing();
         ClearBackground(BLACK);
@@ -46,7 +52,7 @@ auto Game::run() -> GameStatus {
     return gameState.status;
 }
 
-void Game::updateTime() {
+void Game::updateTime() const {
     auto &[frameTime, gameTime, formattedGameTime] = gameState.registry.ctx().get<GameTime>();
 
     frameTime = GetFrameTime();
@@ -70,7 +76,7 @@ void Game::updateTime() {
                                     seconds);
 }
 
-void Game::update() {
+void Game::update() const {
     const auto &inputGatherer = gameState.registry.ctx().get<InputGatherer>();
 
     auto &registry = gameState.registry;
@@ -84,6 +90,7 @@ void Game::update() {
             b2WheelJoint_SetMotorSpeed(joint, 0);
         }
 
+        PlayerSystem::checkGameOver(gameState);
         SpriteAnimationSystem::update(registry);
         DestroySystem::destroy(registry);
 
@@ -99,7 +106,7 @@ void Game::update() {
                 Vector2Scale(Utils::b2Vec2ToVector2(b2Body_GetPosition(registry.get<Body>(player).
                                                      bodyId)),
                              Constants::pixelsPerMeter);
-        registry.ctx().get<Camera2D>().target = {playerPosition.x + 700, playerPosition.y + 100};
+        registry.ctx().get<Camera2D>().target = {.x = playerPosition.x + 700, .y = playerPosition.y + 100};
 
         if (const b2Vec2 playerVelocity =
                     b2Body_GetLinearVelocity(registry.get<Body>(player).bodyId);
@@ -110,7 +117,7 @@ void Game::update() {
     inputGatherer.checkKeys(gameState);
 }
 
-void Game::draw() {
+void Game::draw() const {
     auto &      registry = gameState.registry;
     const auto &camera   = registry.ctx().get<Camera2D>();
     BeginMode2D(camera);
@@ -122,14 +129,14 @@ void Game::draw() {
     EndMode2D();
 
     rlImGuiBegin();
-    registry.ctx().get<GuiManager>().draw(gameState);
+    GuiManager::draw(gameState);
     if (gameState.drawDebugOverlay) {
         DebugOverlay::draw(registry, camera, registry.ctx().get<GameTime>().frameTime);
     }
     rlImGuiEnd();
 }
 
-void Game::setupCamera() {
+void Game::setupCamera() const {
     auto &[offset, target, rotation, zoom] = gameState.registry.ctx().emplace<Camera2D>();
     target                                 = {.x = 0, .y = 0};
     offset                                 = {
@@ -140,12 +147,11 @@ void Game::setupCamera() {
     zoom     = initialZoom;
 }
 
-void Game::setupNewGame() {
+void Game::setupNewGame() const {
     entt::registry &registry = gameState.registry;
 
     auto &inputGatherer = registry.ctx().emplace<InputGatherer>();
     inputGatherer.setup(registry);
-    registry.ctx().emplace<GuiManager>(registry);
     registry.ctx().emplace<GameTime>();
     registry.ctx().emplace<Inventory>();
 

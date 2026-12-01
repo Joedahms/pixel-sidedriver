@@ -7,6 +7,7 @@
 #include "../Components/Body.hpp"
 #include "../Components/Joint.hpp"
 #include "../Components/Relationship.hpp"
+#include "../Components/StartingPosition.hpp"
 #include "../Components/Tags/LayerThreeTag.hpp"
 #include "../Components/Tags/WheelTag.hpp"
 #include "../Constants/Constants.hpp"
@@ -14,15 +15,16 @@
 namespace Wheel {
     auto createWheel(entt::registry &registry,
                      const float     pixelDensity,
-                     const b2Vec2    positionPixels,
+                     const b2Vec2    startingPositionPixels,
                      entt::entity    parent,
                      const b2Vec2    attachmentPoint) -> entt::entity {
         const auto worldId   = registry.ctx().get<b2WorldId>();
         const auto wheel     = registry.create();
         const Body wheelBody = ImageImporter::importImage("sprites/wheel.png",
                                                           pixelDensity,
-                                                          positionPixels,
+                                                          startingPositionPixels,
                                                           worldId);
+        registry.emplace<StartingPosition>(wheel, startingPositionPixels);
         registry.emplace<Body>(wheel, wheelBody);
 
         if (parent != entt::null) {

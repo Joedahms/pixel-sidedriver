@@ -1,6 +1,7 @@
 #pragma once
-#include <entt/entity/registry.hpp>
+
+#include "../GameState/GameState.hpp"
 
 struct Score {
-    static void draw(entt::registry& registry);
+    static void draw(const GameState &gameState);
 };

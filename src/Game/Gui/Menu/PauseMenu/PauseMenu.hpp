@@ -1,8 +1,7 @@
 #pragma once
 
-#include "../../../GameState.hpp"
+#include "../../../GameState/GameState.hpp"
 
-class PauseMenu : public Menu {
-public:
+struct PauseMenu : Menu {
     void draw(GameState &gameState) override;
 };

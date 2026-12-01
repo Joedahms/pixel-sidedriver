@@ -2,28 +2,29 @@
 
 #include <box2d/box2d.h>
 
-#include "GameState.hpp"
+#include "GameState/GameState.hpp"
 
 class Game {
 public:
-    explicit Game();
+    explicit Game(GameState &state);
+    ~Game();
 
-    auto run() -> GameStatus;
+    auto run() const -> GameStatus;
 
 private:
-    GameState gameState;
+    GameState &gameState;
 
     const float initialZoom = 0.5f;
 
-    void updateTime();
+    void updateTime() const;
 
-    void update();
+    void update() const;
 
-    void draw();
+    void draw() const;
 
-    void setupCamera();
+    void setupCamera() const;
 
-    void setupNewGame();
+    void setupNewGame() const;
 
     static void setupPlayer(entt::registry& registry, b2WorldId worldId);
 };

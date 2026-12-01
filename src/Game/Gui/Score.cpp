@@ -2,10 +2,13 @@
 
 #include <imgui.h>
 
+#include "../GameState/GameState.hpp"
 #include "../Components/Body.hpp"
 #include "../Constants/Constants.hpp"
 
-void Score::draw(entt::registry &registry) {
+void Score::draw(const GameState& gameState) {
+    const entt::registry &registry = gameState.registry;
+
     const Body   playerBody     = registry.get<Body>(registry.ctx().get<entt::entity>());
     const b2Vec2 playerPosition = b2Body_GetPosition(playerBody.bodyId);
     const float  distance       = playerPosition.x - Constants::playerStartingPosition.x;
@@ -25,6 +28,7 @@ void Score::draw(entt::registry &registry) {
     ImGui::Begin("##Score", nullptr, flags);
 
     ImGui::Text("Score: %.0fu", distance);
+    ImGui::Text("Best: %d", gameState.saveGame.highScore);
 
     ImGui::End();
     ImGui::PopStyleVar(1);

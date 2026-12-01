@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../GameState.hpp"
+#include "../GameState/GameState.hpp"
 #include "Menu/PauseMenu/PauseMenu.hpp"
 
 class GuiManager {

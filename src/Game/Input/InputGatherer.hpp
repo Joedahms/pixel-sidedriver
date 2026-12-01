@@ -1,7 +1,7 @@
 #pragma once
 
 #include "InputBindings.hpp"
-#include "../GameState.hpp"
+#include "../GameState/GameState.hpp"
 
 class InputGatherer {
 public:

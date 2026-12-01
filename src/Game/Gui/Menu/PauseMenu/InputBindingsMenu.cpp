@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 
+#include "../../../GameState/MenuStack.hpp"
 #include "../../../Input/InputGatherer.hpp"
 #include "../../../Input/InputNames.hpp"
 
@@ -44,6 +45,6 @@ void InputBindingsMenu::draw(GameState &gameState) {
         }
     }
 
-    if (ImGui::Button("Back")) { gameState.menuStack.pop(); }
+    if (ImGui::Button("Back")) { MenuStack::pop(gameState); }
     ImGui::End();
 }
