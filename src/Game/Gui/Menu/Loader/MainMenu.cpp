@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <imgui.h>
 
+#include "LoadGame.hpp"
 #include "NewGame.hpp"
 #include "../../../GameState/GameState.hpp"
 #include "../../../GameState/MenuStack.hpp"
@@ -19,10 +20,10 @@ namespace {
 }
 
 MainMenu::MainMenu() {
-    const std::string saveDirectoy = std::string(std::getenv("HOME")) +
+    const std::string saveDirectory = std::string(std::getenv("HOME")) +
                                      "/.local/share/PixelSideDriver/";
-    std::filesystem::create_directories(saveDirectoy);
-    std::vector<std::filesystem::path> saves = getDirectoriesAt(saveDirectoy);
+    std::filesystem::create_directories(saveDirectory);
+    std::vector<std::filesystem::path> saves = getDirectoriesAt(saveDirectory);
     if (!saves.empty()) { continueEnabled = true; }
 }
 
@@ -41,7 +42,7 @@ void MainMenu::draw(GameState &gameState) {
     ImGui::Begin("MainMenu", nullptr, flags);
     const ImVec2 windowSize = ImGui::GetWindowSize();
 
-    constexpr int numButtons  = 3;
+    constexpr int numButtons  = 4;
     const float   totalHeight = buttonSize.y * numButtons + buttonSpacing * (numButtons - 1);
     const float   startY      = (windowSize.y - totalHeight) / 2.0f;
 
@@ -55,6 +56,12 @@ void MainMenu::draw(GameState &gameState) {
 
     if (ImGui::Button("New Game", buttonSize)) {
         MenuStack::clearAndPush<NewGame>(gameState);
+    }
+
+    drawButtonSpacing(windowSize);
+
+    if (ImGui::Button("Load Game", buttonSize)) {
+        gameState.menuStack.push(std::make_unique<LoadGame>());
     }
 
     drawButtonSpacing(windowSize);

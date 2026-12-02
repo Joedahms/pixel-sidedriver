@@ -135,6 +135,8 @@ add_executable(PixelSideDriver
         src/Game/SaveGame/Loader.cpp
         src/Game/SaveGame/Loader.hpp
         src/Game/SaveGame/MenuData.hpp
+        src/Game/Gui/Menu/Loader/LoadGame.cpp
+        src/Game/Gui/Menu/Loader/LoadGame.hpp
 )
 
 target_link_libraries(PixelSideDriver
