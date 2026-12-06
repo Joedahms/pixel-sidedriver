@@ -3,5 +3,6 @@
 
 struct SaveGame {
     std::string name;
-    int highScore = 0;
+    float highScore = 0;
+    float units = 0;
 };

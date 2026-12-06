@@ -112,8 +112,11 @@ namespace BackgroundSystem {
     }
 
     void update(entt::registry &registry) {
-        const auto    player         = registry.view<PlayerTag>().front();
-       const b2Vec2 playerVelocity = b2Body_GetLinearVelocity(registry.get<Body>(player).bodyId);
+        const entt::entity player = registry.ctx().get<entt::entity>();
+        const b2Vec2 playerVelocity = b2Body_GetLinearVelocity(registry.get<Body>(player).bodyId);
+
+        cullStars(registry);
+        if (playerVelocity == b2Vec2_zero) { return; }
 
         for (int i = 0; i < 4; i++) {
             Vector2 spawnPosition;
@@ -126,7 +129,7 @@ namespace BackgroundSystem {
                                                    registry.ctx().get<Camera2D>());
                 Star::createRandomStar(registry, {spawnPosition, 0});
             }
-            else {
+            else if (playerVelocity.x < 0) {
                 spawnPosition = GetScreenToWorld2D(Vector2{
                                                        -16,
                                                        static_cast<float>(
@@ -147,7 +150,7 @@ namespace BackgroundSystem {
                                                    registry.ctx().get<Camera2D>());
                 Star::createRandomStar(registry, {spawnPosition, 0});
             }
-            else {
+            else if (playerVelocity.y < 0) {
                 spawnPosition = GetScreenToWorld2D(Vector2{
                                                        static_cast<float>(
                                                            GetRandomValue(0,
@@ -159,7 +162,6 @@ namespace BackgroundSystem {
             }
         }
 
-        cullStars(registry);
     }
 
     void cullStars(entt::registry &registry) {
@@ -168,19 +170,24 @@ namespace BackgroundSystem {
 
         constexpr int   starBuffer = 32;
         const Rectangle starArea   = {
-            viewportPositionX - starBuffer,
-            viewportPositionY - starBuffer,
-            (static_cast<float>(GetScreenWidth()) * (1 / registry.ctx().get<Camera2D>().zoom) +
-             starBuffer * 2),
-            (static_cast<float>(GetScreenHeight()) * (1 / registry.ctx().get<Camera2D>().zoom) +
-             starBuffer * 2)
+            .x = viewportPositionX - starBuffer,
+            .y = viewportPositionY - starBuffer,
+            .width = (static_cast<float>(GetScreenWidth()) * (1 / registry.ctx().get<Camera2D>().zoom) +
+                      starBuffer * 2),
+            .height = (static_cast<float>(GetScreenHeight()) * (1 / registry.ctx().get<Camera2D>().zoom) +
+                       starBuffer * 2)
         };
 
         for (const auto starView = registry.view<StarTag, Transform2D, Sprite>(); const auto &star:
              starView) {
             const Vector2   starPositon   = starView.get<Transform2D>(star).position;
             const Vector2   starSize      = starView.get<Sprite>(star).size;
-            const Rectangle starRectangle = {starPositon.x, starPositon.y, starSize.x, starSize.y};
+            const Rectangle starRectangle = {
+                .x      = starPositon.x,
+                .y      = starPositon.y,
+                .width  = starSize.x,
+                .height = starSize.y
+            };
             if (!CheckCollisionRecs(starRectangle, starArea)) {
                 registry.emplace_or_replace<DestroyTag>(star);
             }

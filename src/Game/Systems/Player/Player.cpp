@@ -1,6 +1,5 @@
-#include "PlayerSystem.hpp"
+#include "Player.hpp"
 
-#include "../../GameState/GameState.hpp"
 #include "../../GameTime.hpp"
 #include "../../Components/Body.hpp"
 #include "../../Components/Engine.hpp"
@@ -10,11 +9,11 @@
 #include "../../Components/StartingPosition.hpp"
 #include "../../Components/Tags/WheelTag.hpp"
 #include "../../Constants/Constants.hpp"
+#include "../../GameState/GameState.hpp"
 #include "../../Gui/Menu/GameOver.hpp"
-#include "../../Gui/Menu/PauseMenu/PauseMenu.hpp"
 #include "../../SaveGame/Loader.hpp"
 
-namespace PlayerSystem {
+namespace Player {
     void handleThrottle(entt::registry &registry) {
         const entt::entity player = registry.ctx().get<entt::entity>();
 
@@ -28,15 +27,34 @@ namespace PlayerSystem {
         for (const auto wheelsView = registry.view<Body, Joint, Relationship, WheelTag>(); const
              auto       wheel: wheelsView) {
             if (registry.get<Relationship>(wheel).parent == player) {
-                b2WheelJoint_SetMotorSpeed(registry.get<Joint>(wheel).id, 50);
+                const b2JointId jointId = registry.get<Joint>(wheel).id;
+                b2WheelJoint_EnableMotor(jointId, true);
+                b2WheelJoint_SetMotorSpeed(jointId, 50);
             }
         }
     }
 
-    void handleBrake(entt::registry &registry) {}
+    void handleBrake(entt::registry &registry) {
+        const entt::entity player = registry.ctx().get<entt::entity>();
+        for (const auto wheelsView = registry.view<Body, Joint, Relationship, WheelTag>(); const
+             auto       wheel: wheelsView) {
+            if (registry.get<Relationship>(wheel).parent == player) {
+                const b2JointId jointId = registry.get<Joint>(wheel).id;
+                b2WheelJoint_EnableMotor(jointId, true);
+                b2WheelJoint_SetMotorSpeed(jointId, 0);
+            }
+        }
+    }
+
+    float getDistanceMeters(const entt::registry &registry) {
+        const Body&   playerBody           = registry.get<Body>(registry.ctx().get<entt::entity>());
+        const b2Vec2 playerPositionMeters = b2Body_GetPosition(playerBody.bodyId);
+        return playerPositionMeters.x - Constants::playerStartingPositionPixels.x /
+               Constants::pixelsPerMeter;
+    }
 
     void checkGameOver(GameState &gameState) {
-        const entt::registry &registry = gameState.registry;
+        entt::registry &registry = gameState.registry;
 
         const entt::entity player = registry.ctx().get<entt::entity>();
 
@@ -47,13 +65,8 @@ namespace PlayerSystem {
         if (gasTank.fillPercent <= 0 && velocity == b2Vec2_zero) {
             gameState.menuStack.push(std::make_unique<GameOver>());
 
-            const Body   playerBody     = registry.get<Body>(registry.ctx().get<entt::entity>());
-            const b2Vec2 playerPosition = b2Body_GetPosition(playerBody.bodyId);
-            const float  distance       = playerPosition.x - Constants::playerStartingPosition.x;
-
-            const int highScore = gameState.saveGame.highScore;
-
-            if (distance > highScore) {
+            const float distance = getDistanceMeters(registry);
+            if (distance > gameState.saveGame.highScore) {
                 gameState.saveGame.highScore = distance;
                 Loader::save(gameState.saveGame, gameState.menuData);
             }
@@ -66,8 +79,8 @@ namespace PlayerSystem {
         const b2BodyId     bodyId   = registry.get<Body>(player).bodyId;
 
         constexpr b2Vec2 test = {
-            .x = Constants::playerStartingPosition.x / Constants::pixelsPerMeter,
-            .y = Constants::playerStartingPosition.y / Constants::pixelsPerMeter
+            .x = Constants::playerStartingPositionPixels.x / Constants::pixelsPerMeter,
+            .y = Constants::playerStartingPositionPixels.y / Constants::pixelsPerMeter
         };
 
         b2Body_SetTransform(bodyId, test, b2Rot_identity);
@@ -83,5 +96,7 @@ namespace PlayerSystem {
 
             b2Body_SetTransform(wheelBodyId, startingPosition, b2Rot_identity);
         }
+
+        gameState.runFurthestDistance = 0;
     }
 }

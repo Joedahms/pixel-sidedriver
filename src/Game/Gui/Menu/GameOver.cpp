@@ -3,7 +3,7 @@
 #include <imgui.h>
 
 #include "../../GameState/MenuStack.hpp"
-#include "../../Systems/Player/PlayerSystem.hpp"
+#include "../../Systems/Player/Player.hpp"
 #include "Loader/MainMenu.hpp"
 
 void GameOver::draw(GameState &gameState) {
@@ -32,7 +32,7 @@ void GameOver::draw(GameState &gameState) {
 
     if (ImGui::Button("Restart", buttonSize)) {
         MenuStack::pop(gameState);
-        PlayerSystem::restart(gameState);
+        Player::restart(gameState);
     }
 
     ImGui::SetCursorPosX(windowSize.x - buttonSize.x / 2.0f);

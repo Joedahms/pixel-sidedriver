@@ -74,8 +74,8 @@ add_executable(PixelSideDriver
         # Systems
         src/Game/Systems/Destroy/DestroySystem.cpp
         src/Game/Systems/Destroy/DestroySystem.hpp
-        src/Game/Systems/Player/PlayerSystem.cpp
-        src/Game/Systems/Player/PlayerSystem.hpp
+        src/Game/Systems/Player/Player.cpp
+        src/Game/Systems/Player/Player.hpp
         src/Game/Systems/Render/RenderSystem.cpp
         src/Game/Systems/Render/RenderSystem.hpp
         src/Game/Systems/SpriteAnimation/SpriteAnimationSystem.cpp
@@ -100,7 +100,6 @@ add_executable(PixelSideDriver
         src/Game/Components/Tags/StarTag.hpp
         src/Game/Entities/Star.cpp
         src/Game/Entities/Star.hpp
-        src/VelocityChangeEvent.hpp
         src/Game/Inventory.hpp
         src/Game/Components/Body.hpp
         src/Game/Components/Joint.hpp
@@ -137,11 +136,13 @@ add_executable(PixelSideDriver
         src/Game/SaveGame/MenuData.hpp
         src/Game/Gui/Menu/Loader/LoadGame.cpp
         src/Game/Gui/Menu/Loader/LoadGame.hpp
+        src/Game/Gui/Units.cpp
+        src/Game/Gui/Units.hpp
 )
 
 target_link_libraries(PixelSideDriver
         raylib EnTT::EnTT imgui::imgui box2d::box2d FastNoiseLite nlohmann_json::nlohmann_json)
-#target_compile_options(PixelSideDriver PRIVATE -Os)
+target_compile_options(PixelSideDriver PRIVATE -Wall)
 
 # Copy assets next to the executable so the build output is relocatable
 add_custom_command(TARGET PixelSideDriver POST_BUILD

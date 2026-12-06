@@ -26,4 +26,6 @@ struct GameState {
 
     SaveGame saveGame;
     MenuData menuData;
+
+    float runFurthestDistance = 0;
 };

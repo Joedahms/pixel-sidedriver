@@ -5,10 +5,12 @@
 
 struct GameState;
 
-namespace PlayerSystem {
+namespace Player {
     void handleThrottle(entt::registry &registry);
 
     void handleBrake(entt::registry &registry);
+
+    float getDistanceMeters(const entt::registry &registry);
 
     void checkGameOver(GameState &gameState);
 

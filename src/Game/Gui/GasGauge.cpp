@@ -6,12 +6,12 @@
 #include "../Components/GasTank.hpp"
 
 void GasGauge::draw(entt::registry &registry) {
-    const auto screenWidth = ImGui::GetIO().DisplaySize.x;
+    const float screenWidth = ImGui::GetIO().DisplaySize.x;
 
-    constexpr ImVec2 gaugeSize = {100, 50};
+    constexpr ImVec2 windowSize = {100, 50};
 
-    ImGui::SetNextWindowPos({screenWidth - gaugeSize.x, 0}, ImGuiCond_Always);
-    ImGui::SetNextWindowSize({100, 50}, ImGuiCond_Always);
+    ImGui::SetNextWindowPos({screenWidth - windowSize.x, 0}, ImGuiCond_Always);
+    ImGui::SetNextWindowSize(windowSize, ImGuiCond_Always);
 
     constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                        ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
@@ -30,9 +30,9 @@ void GasGauge::draw(entt::registry &registry) {
 
     const GasTank &gasTank = registry.get<GasTank>(player);
 
-    const float barSize = (gaugeSize.x - padding.x * 2) * gasTank.fillPercent;
+    const float barSize = (windowSize.x - padding.x * 2) * gasTank.fillPercent;
     draw->AddRectFilled({position.x, position.y},
-                        {position.x + barSize, position.y + gaugeSize.y - padding.y * 2},
+                        {position.x + barSize, position.y + windowSize.y - padding.y * 2},
                         IM_COL32(100, 0, 0, 255),
                         2);
 

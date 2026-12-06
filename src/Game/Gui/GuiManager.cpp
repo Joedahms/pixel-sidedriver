@@ -2,6 +2,7 @@
 
 #include "GasGauge.hpp"
 #include "Score.hpp"
+#include "Units.hpp"
 
 GuiManager::GuiManager(entt::registry &) {}
 
@@ -10,6 +11,7 @@ void GuiManager::draw(GameState &gameState) {
     if (menuStack.empty()) {
         GasGauge::draw(gameState.registry);
         Score::draw(gameState);
+        Units::draw(gameState);
         return;
     }
     menuStack.top()->draw(gameState);

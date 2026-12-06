@@ -7,15 +7,7 @@
 #include "../GameTime.hpp"
 #include "../Gui/Menu/PauseMenu/PauseMenu.hpp"
 #include "../Systems/Background/BackgroundSystem.hpp"
-#include "../Systems/Player/PlayerSystem.hpp"
-
-void InputGatherer::setup(entt::registry &registry) {
-    entt::sink throttleSink{throttleSignal};
-    throttleSink.connect<&PlayerSystem::handleThrottle>(registry);
-
-    entt::sink brakeSink{brakeSignal};
-    brakeSink.connect<&PlayerSystem::handleBrake>(registry);
-}
+#include "../Systems/Player/Player.hpp"
 
 void InputGatherer::checkKeys(GameState &gameState) const {
     for (const auto &inputBinding: inputBindings.bindings) {
@@ -44,11 +36,17 @@ void InputGatherer::checkKeys(GameState &gameState) const {
             if (IsKeyDown(inputBinding.keyCode)) {
                 switch (inputBinding.actionName) {
                     case ActionName::Throttle: {
-                        throttleSignal.publish(gameState.registry);
+                        if (!gameState.menuStack.empty()) {
+                            break;
+                        }
+                        Player::handleThrottle(gameState.registry);
                         break;
                     }
                     case ActionName::Brake: {
-                        brakeSignal.publish(gameState.registry);
+                        if (!gameState.menuStack.empty()) {
+                            break;
+                        }
+                        Player::handleBrake(gameState.registry);
                         break;
                     }
                     default: ;
