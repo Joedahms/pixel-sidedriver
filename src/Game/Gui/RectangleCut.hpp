@@ -21,4 +21,6 @@ namespace RectangleCut {
                 RectangleCutSide   side,
                 const std::string &label,
                 int                fontSize);
+
+    void text(Rectangle &rectangle, RectangleCutSide side, const std::string &text, int fontSize);
 }

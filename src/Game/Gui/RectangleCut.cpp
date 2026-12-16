@@ -100,4 +100,30 @@ namespace RectangleCut {
                 textBoxRectangle)) { return true; }
         return false;
     }
+
+    void text(Rectangle &            rectangle,
+              const RectangleCutSide side,
+              const std::string &    text,
+              const int              fontSize) {
+        if (side == RectCut_Top || side == RectCut_Bottom) {
+            const int       textWidth        = MeasureText(text.c_str(), fontSize);
+            const Rectangle textBoxRectangle = cut(rectangle, side, static_cast<float>(fontSize));
+            DrawRectangleRec(textBoxRectangle, RED);
+            DrawText(text.c_str(),
+                     textBoxRectangle.x + (textBoxRectangle.width - textWidth) / 2,
+                     textBoxRectangle.y,
+                     fontSize,
+                     BLUE);
+            return;
+        }
+
+        const int       textWidth        = MeasureText(text.c_str(), fontSize);
+        const Rectangle textBoxRectangle = cut(rectangle, side, static_cast<float>(textWidth));
+        DrawRectangleRec(textBoxRectangle, RED);
+        DrawText(text.c_str(),
+                 textBoxRectangle.x,
+                 textBoxRectangle.y + (textBoxRectangle.height - fontSize) / 2,
+                 fontSize,
+                 BLUE);
+    }
 }
