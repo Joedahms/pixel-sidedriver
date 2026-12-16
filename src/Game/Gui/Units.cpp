@@ -1,27 +1,24 @@
 #include <imgui.h>
 
 #include "Units.hpp"
+
+#include "raylib.h"
+#include "RectangleCut.hpp"
 #include "../GameState/GameState.hpp"
 
 void Units::draw(const GameState &gameState) {
-    const float screenWidth = ImGui::GetIO().DisplaySize.x;
+    const int screenWidth = GetScreenWidth();
 
-    ImGui::SetNextWindowPos({screenWidth * 0.5f, 0}, ImGuiCond_Always, {0.5f, 0.0f});
-    ImGui::SetNextWindowSize({0, 0}, ImGuiCond_Always);
+    const std::string units =
+            std::to_string(static_cast<int>(std::floor(gameState.saveGame.units)));
 
-    constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar |
-                                       ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoMove |
-                                       ImGuiWindowFlags_NoScrollbar |
-                                       ImGuiWindowFlags_NoSavedSettings |
-                                       ImGuiWindowFlags_NoBringToFrontOnFocus;
+    constexpr int fontSize       = 30;
+    Rectangle     unitsRectangle = {
+        .x      = static_cast<float>(screenWidth / 2 - MeasureText(units.c_str(), fontSize) / 2),
+        .y      = 0,
+        .width  = static_cast<float>(MeasureText(units.c_str(), fontSize)),
+        .height = static_cast<float>(fontSize)
+    };
 
-    constexpr ImVec2 padding = {8, 8};
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, padding);
-
-    ImGui::Begin("##Units", nullptr, flags);
-
-    ImGui::Text("%.0fu", gameState.saveGame.units);
-
-    ImGui::End();
-    ImGui::PopStyleVar(1);
+    RectangleCut::text(unitsRectangle, RectCut_Top, units, fontSize);
 }
