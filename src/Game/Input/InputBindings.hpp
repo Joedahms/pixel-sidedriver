@@ -14,7 +14,7 @@ struct InputBinding {
 };
 
 struct InputBindings {
-    static constexpr int numBindings     = 8;
+    static constexpr int numBindings     = 4;
     static constexpr int pauseGameAction = 0;
 
     std::array<InputBinding, numBindings> bindings = {
