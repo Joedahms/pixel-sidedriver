@@ -1,64 +1,47 @@
 #include "PauseMenu.hpp"
 
-#include <imgui.h>
-
 #include "SettingsMenu.hpp"
+#include "../../RectangleCut.hpp"
 #include "../../../GameState/MenuStack.hpp"
 #include "../Loader/MainMenu.hpp"
 
 void PauseMenu::draw(GameState &gameState) {
-    const ImGuiIO &io = ImGui::GetIO();
+    constexpr Vector2 buttonSize    = {.x = 300.0f, .y = 40.0f};
+    constexpr float   buttonSpacing = 10.0f;
 
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(io.DisplaySize);
+    const Rectangle screenRectangle = {
+        .x      = 0,
+        .y      = 0,
+        .width  = static_cast<float>(GetScreenWidth()),
+        .height = static_cast<float>(GetScreenHeight())
+    };
 
-    constexpr ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-                                       ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar |
-                                       ImGuiWindowFlags_NoSavedSettings |
-                                       ImGuiWindowFlags_NoBringToFrontOnFocus;
+    constexpr int   numButtons  = 4;
+    constexpr float totalHeight = buttonSize.y * numButtons + buttonSpacing * (numButtons - 1);
+    const float     startY      = (screenRectangle.height - totalHeight) / 2.0f;
 
-    ImGui::Begin("PauseMenu", nullptr, flags);
+    Rectangle layoutRectangle = {
+        .x      = (screenRectangle.width - buttonSize.x) / 2,
+        .y      = startY,
+        .width  = buttonSize.x,
+        .height = screenRectangle.height - startY
+    };
 
-    const ImVec2    windowSize   = ImGui::GetWindowSize();
-    constexpr float buttonWidth  = 400.0f;
-    constexpr float buttonHeight = 80.0f;
-    constexpr float spacing      = 10.0f;
-    constexpr int   numButtons   = 3;
-
-    constexpr float totalHeight = buttonHeight * numButtons + spacing * (numButtons - 1);
-    const float     startY      = (windowSize.y - totalHeight) / 2.0f;
-
-    ImGui::SetCursorPos(ImVec2((windowSize.x - buttonWidth) / 2.0f, startY));
-
-    ImGui::BeginGroup();
-
-    if (ImGui::Button("Resume", ImVec2(buttonWidth, buttonHeight))) { gameState.menuStack.pop(); }
-
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-    ImGui::Dummy(ImVec2(0, spacing));
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-
-    if (ImGui::Button("Settings", ImVec2(buttonWidth, buttonHeight))) {
+    DrawRectangleRec(screenRectangle, Fade(BLACK, 0.6f));
+    if (RectangleCut::button(layoutRectangle, RectCut_Top, "Resume", 30)) {
+        gameState.menuStack.pop();
+    }
+    RectangleCut::cut(layoutRectangle, RectCut_Top, buttonSpacing);
+    if (RectangleCut::button(layoutRectangle, RectCut_Top, "Settings", 30)) {
         gameState.menuStack.push(std::make_unique<SettingsMenu>());
     }
-
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-    ImGui::Dummy(ImVec2(0, spacing));
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-
-    if (ImGui::Button("Exit to Main Menu", ImVec2(buttonWidth, buttonHeight))) {
+    RectangleCut::cut(layoutRectangle, RectCut_Top, buttonSpacing);
+    if (RectangleCut::button(layoutRectangle, RectCut_Top, "Exit to Main Menu", 30)) {
         MenuStack::clearAndPush<MainMenu>(gameState);
         gameState.status = GameStatus::MainMenu;
     }
-
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-    ImGui::Dummy(ImVec2(0, spacing));
-    ImGui::SetCursorPosX((windowSize.x - buttonWidth) / 2.0f);
-
-    if (ImGui::Button("Exit", ImVec2(buttonWidth, buttonHeight))) {
+    RectangleCut::cut(layoutRectangle, RectCut_Top, buttonSpacing);
+    if (RectangleCut::button(layoutRectangle, RectCut_Top, "Exit", 30)) {
         gameState.status = GameStatus::Exiting;
     }
-
-    ImGui::EndGroup();
-    ImGui::End();
 }
